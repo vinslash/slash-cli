@@ -1,0 +1,314 @@
+[
+  {
+    "author": {
+      "login": "Julien-slash"
+    },
+    "commits": {
+      "nodes": [
+        {
+          "commit": {
+            "committedDate": "2026-08-20T12:30:29Z"
+          }
+        }
+      ]
+    },
+    "createdAt": "2026-08-20T12:49:24Z",
+    "isDraft": false,
+    "number": 914,
+    "repository": {
+      "nameWithOwner": "slash-interim/slash-interim"
+    },
+    "reviewRequests": {
+      "nodes": [
+        {
+          "requestedReviewer": {
+            "__typename": "User",
+            "login": "Florian-Vander-Put"
+          }
+        }
+      ]
+    },
+    "reviews": {
+      "nodes": []
+    },
+    "timelineItems": {
+      "nodes": [
+        {
+          "__typename": "ReadyForReviewEvent",
+          "createdAt": "2026-08-20T12:56:43Z"
+        },
+        {
+          "__typename": "ReviewRequestedEvent",
+          "createdAt": "2026-08-20T12:57:43Z"
+        }
+      ]
+    },
+    "title": ":rotating_light: SLI-8695: yarn checkTs échoue sur develop — 9 erreurs TS2345",
+    "url": "https://github.com/slash-interim/slash-interim/pull/914"
+  },
+  {
+    "author": {
+      "login": "LpeytourHs"
+    },
+    "commits": {
+      "nodes": [
+        {
+          "commit": {
+            "committedDate": "2026-08-24T14:22:32Z"
+          }
+        }
+      ]
+    },
+    "createdAt": "2026-08-21T08:54:57Z",
+    "isDraft": false,
+    "number": 917,
+    "repository": {
+      "nameWithOwner": "slash-interim/slash-interim"
+    },
+    "reviewRequests": {
+      "nodes": []
+    },
+    "reviews": {
+      "nodes": [
+        {
+          "author": {
+            "login": "Florian-Vander-Put"
+          },
+          "state": "COMMENTED",
+          "submittedAt": "2026-08-24T12:53:48Z"
+        },
+        {
+          "author": {
+            "login": "Florian-Vander-Put"
+          },
+          "state": "COMMENTED",
+          "submittedAt": "2026-08-24T13:16:01Z"
+        },
+        {
+          "author": {
+            "login": "Florian-Vander-Put"
+          },
+          "state": "CHANGES_REQUESTED",
+          "submittedAt": "2026-08-24T13:37:31Z"
+        },
+        {
+          "author": {
+            "login": "Florian-Vander-Put"
+          },
+          "state": "APPROVED",
+          "submittedAt": "2026-08-24T14:42:15Z"
+        }
+      ]
+    },
+    "timelineItems": {
+      "nodes": [
+        {
+          "__typename": "ReadyForReviewEvent",
+          "createdAt": "2026-08-21T10:40:57Z"
+        },
+        {
+          "__typename": "ReviewRequestedEvent",
+          "createdAt": "2026-08-24T07:40:08Z"
+        },
+        {
+          "__typename": "ReviewRequestedEvent",
+          "createdAt": "2026-08-24T12:02:53Z"
+        }
+      ]
+    },
+    "title": ":sparkles: SLI-8553: ATS suivi des candidats — permettre de réintégrer un profil écarté",
+    "url": "https://github.com/slash-interim/slash-interim/pull/917"
+  },
+  {
+    "author": {
+      "login": "dependabot"
+    },
+    "commits": {
+      "nodes": [
+        {
+          "commit": {
+            "committedDate": "2026-08-24T14:59:53Z"
+          }
+        }
+      ]
+    },
+    "createdAt": "2026-08-24T08:53:58Z",
+    "isDraft": false,
+    "number": 927,
+    "repository": {
+      "nameWithOwner": "slash-interim/slash-interim"
+    },
+    "reviewRequests": {
+      "nodes": []
+    },
+    "reviews": {
+      "nodes": []
+    },
+    "timelineItems": {
+      "nodes": []
+    },
+    "title": "⬆️ Bump the github-actions group across 1 directory with 13 updates",
+    "url": "https://github.com/slash-interim/slash-interim/pull/927"
+  },
+  {
+    "author": {
+      "login": "Julien-slash"
+    },
+    "commits": {
+      "nodes": [
+        {
+          "commit": {
+            "committedDate": "2026-08-24T15:16:10Z"
+          }
+        }
+      ]
+    },
+    "createdAt": "2026-08-24T07:46:12Z",
+    "isDraft": false,
+    "number": 918,
+    "repository": {
+      "nameWithOwner": "slash-interim/slash-interim"
+    },
+    "reviewRequests": {
+      "nodes": [
+        {
+          "requestedReviewer": {
+            "__typename": "User",
+            "login": "arthurgeay-slash"
+          }
+        }
+      ]
+    },
+    "reviews": {
+      "nodes": [
+        {
+          "author": {
+            "login": "vinslash"
+          },
+          "state": "COMMENTED",
+          "submittedAt": "2026-08-24T14:43:17Z"
+        },
+        {
+          "author": {
+            "login": "Julien-slash"
+          },
+          "state": "COMMENTED",
+          "submittedAt": "2026-08-24T15:01:08Z"
+        },
+        {
+          "author": {
+            "login": "Julien-slash"
+          },
+          "state": "COMMENTED",
+          "submittedAt": "2026-08-24T15:01:18Z"
+        },
+        {
+          "author": {
+            "login": "Julien-slash"
+          },
+          "state": "COMMENTED",
+          "submittedAt": "2026-08-24T15:01:20Z"
+        },
+        {
+          "author": {
+            "login": "Julien-slash"
+          },
+          "state": "COMMENTED",
+          "submittedAt": "2026-08-24T15:02:17Z"
+        },
+        {
+          "author": {
+            "login": "Julien-slash"
+          },
+          "state": "COMMENTED",
+          "submittedAt": "2026-08-24T15:02:29Z"
+        },
+        {
+          "author": {
+            "login": "Julien-slash"
+          },
+          "state": "COMMENTED",
+          "submittedAt": "2026-08-24T15:06:12Z"
+        },
+        {
+          "author": {
+            "login": "vinslash"
+          },
+          "state": "APPROVED",
+          "submittedAt": "2026-08-24T15:18:45Z"
+        }
+      ]
+    },
+    "timelineItems": {
+      "nodes": [
+        {
+          "__typename": "ReadyForReviewEvent",
+          "createdAt": "2026-08-24T07:50:19Z"
+        },
+        {
+          "__typename": "ReviewRequestedEvent",
+          "createdAt": "2026-08-24T08:09:57Z"
+        },
+        {
+          "__typename": "ReviewRequestedEvent",
+          "createdAt": "2026-08-24T08:09:57Z"
+        }
+      ]
+    },
+    "title": ":construction_worker: SLI-8732: Fiabiliser le gate d'auto-merge Dependabot",
+    "url": "https://github.com/slash-interim/slash-interim/pull/918"
+  },
+  {
+    "author": {
+      "login": "Julien-slash"
+    },
+    "commits": {
+      "nodes": [
+        {
+          "commit": {
+            "committedDate": "2026-08-19T13:25:53Z"
+          }
+        }
+      ]
+    },
+    "createdAt": "2026-08-19T13:51:08Z",
+    "isDraft": false,
+    "number": 113,
+    "repository": {
+      "nameWithOwner": "slash-interim/wtkit"
+    },
+    "reviewRequests": {
+      "nodes": [
+        {
+          "requestedReviewer": {
+            "__typename": "User",
+            "login": "LpeytourHs"
+          }
+        },
+        {
+          "requestedReviewer": {
+            "__typename": "User",
+            "login": "vinslash"
+          }
+        }
+      ]
+    },
+    "reviews": {
+      "nodes": []
+    },
+    "timelineItems": {
+      "nodes": [
+        {
+          "__typename": "ReviewRequestedEvent",
+          "createdAt": "2026-08-20T10:23:19Z"
+        },
+        {
+          "__typename": "ReviewRequestedEvent",
+          "createdAt": "2026-08-20T10:23:20Z"
+        }
+      ]
+    },
+    "title": ":bug: dériver WTKIT_DIR du binaire réel, pas du symlink ~/.local/bin/wt",
+    "url": "https://github.com/slash-interim/wtkit/pull/113"
+  }
+]
