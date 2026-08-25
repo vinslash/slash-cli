@@ -1,0 +1,70 @@
+#!/usr/bin/env bash
+#
+# Lanceur de la CLI slash.
+#
+# Ce script ne fait que trois choses : retrouver la racine du dépôt même quand il
+# est appelé via un symlink, vérifier que Node est assez récent pour exécuter du
+# TypeScript sans build, puis passer la main à src/cli.ts.
+#
+# Compatible bash 3.2 (la version livrée par macOS) : ni tableaux associatifs,
+# ni `mapfile`, ni `readlink -f` (absent des BSD).
+
+set -euo pipefail
+
+# --- Résolution du chemin réel -------------------------------------------------
+# `install.sh` pose un symlink dans ~/.local/bin : on déroule la chaîne de liens
+# à la main, en résolvant les cibles relatives au dossier du lien.
+src="${BASH_SOURCE[0]}"
+while [ -L "$src" ]; do
+  link_dir="$(cd -P "$(dirname "$src")" && pwd)"
+  target="$(readlink "$src")"
+  case "$target" in
+    /*) src="$target" ;;
+    *) src="$link_dir/$target" ;;
+  esac
+done
+BIN_DIR="$(cd -P "$(dirname "$src")" && pwd)"
+ROOT="$(cd -P "$BIN_DIR/.." && pwd)"
+
+# --- Vérification de Node ------------------------------------------------------
+if ! command -v node >/dev/null 2>&1; then
+  cat >&2 <<'EOF'
+slash : Node.js est introuvable dans le PATH.
+
+slash a besoin de Node 24 ou plus récent (il exécute les fichiers TypeScript
+directement, sans étape de build). Pour l'installer :
+
+  macOS  : brew install node
+  Linux  : voir https://nodejs.org/en/download
+
+Si Node est installé via nvm, pense à charger nvm dans le shell qui lance slash.
+EOF
+  exit 1
+fi
+
+node_version="$(node --version 2>/dev/null || true)" # ex. « v24.16.0 »
+node_major="${node_version#v}"
+node_major="${node_major%%.*}"
+
+case "$node_major" in
+  '' | *[!0-9]*)
+    echo "slash : version de Node illisible (« ${node_version} »). Attendu : v24 ou plus." >&2
+    exit 1
+    ;;
+esac
+
+if [ "$node_major" -lt 24 ]; then
+  cat >&2 <<EOF
+slash : Node ${node_version} est trop ancien (Node 24 minimum).
+
+slash exécute ses fichiers .ts sans build, ce qui exige le « type stripping »
+natif de Node 24. Mets Node à jour :
+
+  macOS  : brew upgrade node
+  nvm    : nvm install 24 && nvm alias default 24
+  Linux  : voir https://nodejs.org/en/download
+EOF
+  exit 1
+fi
+
+exec node "$ROOT/src/cli.ts" "$@"

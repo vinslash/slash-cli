@@ -1,0 +1,7 @@
+{
+  "org": "slash-interim",
+  "defaultRepo": "slash-interim",
+  "staleHours": 24,
+  "allRepos": false,
+  "projects": {}
+}
