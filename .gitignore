@@ -1,0 +1,29 @@
+# Ce dépôt n'a AUCUNE dépendance : node_modules ne devrait jamais exister ici.
+# Il n'apparaît que temporairement, quand on lance le type-check (`npm run
+# typecheck` fait une install --no-save). L'ignorer évite de le committer par
+# accident — mais s'il traîne, c'est le signe d'une dépendance introduite sans
+# arbitrage : voir CLAUDE.md et la section « Contribuer » du README.
+node_modules/
+package-lock.json
+
+# Journaux et caches d'outils Node
+npm-debug.log*
+yarn-error.log*
+.npm/
+*.tsbuildinfo
+
+# Systèmes de fichiers et éditeurs
+.DS_Store
+.idea/
+*.swp
+.vscode/*
+!.vscode/settings.json
+
+# Brief d'origine du projet : il contient des instructions de travail adressées à
+# un assistant, hors sujet pour un dépôt d'équipe. Son contenu utile vit dans le
+# README et dans openspec/changes/cli-pr-stale/proposal.md.
+BRIEF.md
+
+# Config personnelle : elle vit dans ~/.config/slash-cli/config.json, jamais ici.
+# Si quelqu'un en dépose une copie locale, on ne la versionne pas.
+slash.config.local.json

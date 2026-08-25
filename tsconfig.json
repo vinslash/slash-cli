@@ -1,0 +1,32 @@
+{
+  // Ce fichier ne sert QU'À l'aide de l'éditeur : il n'y a pas de build, Node 24
+  // exécute les .ts directement en retirant les annotations de type.
+  //
+  // Deux options sont des garde-fous, pas des préférences :
+  //   - erasableSyntaxOnly : fait échouer le check si quelqu'un introduit une
+  //     syntaxe qui exigerait de la génération de code (enum, namespace,
+  //     paramètres-propriétés de constructeur, décorateurs). Ça planterait à
+  //     l'exécution sous Node.
+  //   - verbatimModuleSyntax : impose `import type` pour les types, sinon
+  //     l'import survit au stripping et Node cherche un export inexistant.
+  //
+  // Note : le dépôt n'a AUCUNE dépendance, donc pas de @types/node. L'éditeur
+  // signalera les imports `node:*` comme non résolus — c'est attendu.
+  "compilerOptions": {
+    "target": "ES2023",
+    "lib": ["ES2023"],
+    "module": "NodeNext",
+    "moduleResolution": "NodeNext",
+    "noEmit": true,
+    "allowImportingTsExtensions": true,
+    "verbatimModuleSyntax": true,
+    "erasableSyntaxOnly": true,
+    "strict": true,
+    "noUncheckedIndexedAccess": true,
+    "noImplicitOverride": true,
+    "forceConsistentCasingInFileNames": true,
+    "skipLibCheck": true,
+    "resolveJsonModule": true
+  },
+  "include": ["src/**/*.ts", "test/**/*.ts"]
+}

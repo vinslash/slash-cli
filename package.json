@@ -1,0 +1,19 @@
+{
+  "name": "slash-cli",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Outillage CLI des rôles de cycle de l'équipe dev slash-interim",
+  "type": "module",
+  "engines": {
+    "node": ">=24"
+  },
+  "bin": {
+    "slash": "./bin/slash"
+  },
+  "scripts": {
+    "test": "node --test \"test/**/*.test.ts\"",
+    "doctor": "./bin/slash doctor"
+  },
+  "dependencies": {},
+  "devDependencies": {}
+}
