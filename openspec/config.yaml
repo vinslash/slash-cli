@@ -1,0 +1,57 @@
+schema: spec-driven
+
+context: |
+  slash-cli — outillage CLI des rôles de cycle de l'équipe dev slash-interim.
+
+  POURQUOI CE REPO
+  L'équipe (8 devs, cycles de 2 semaines) a formalisé 6 rôles tournants documentés dans
+  Notion (« Gestion du Run — les rôles de cycle »). Plusieurs fiches de rôle demandent une
+  veille chiffrée que les interfaces natives ne savent pas restituer. Ce repo héberge
+  l'outillage correspondant, partagé et maintenu en équipe.
+
+  Rôles et besoins outillables :
+  - Goal volant      : PR sans review depuis > 24 h · aucun incident sans preneur
+  - Dev Plateforme   : 0 alerte Sentry non triée · 2 issues du stock · 1 passe Dependabot
+  - Dev Customer value : incidents produit tracés · tickets CV du cycle
+  - Reviewer attitré : aucune PR de SON projet qui traîne
+  - Projet standard  : Ready to dev · >= 1 jalon mergé · 3 cycles consécutifs max
+  - Projet commando  : Ready to dev léger · clôturé ou débordement annoncé
+
+  SOCLE TECHNIQUE
+  Node 24 + TypeScript, ZÉRO dépendance de production ni de développement. C'est une
+  contrainte structurante, pas une préférence :
+  - Node 24 exécute les fichiers .ts directement (type stripping natif) → aucun build.
+  - `node --test` fournit le runner de tests → aucun framework.
+  - `fetch` est native et `gh auth token` fournit le jeton → aucun client HTTP, pas d'Octokit.
+  Ne jamais introduire de dépendance sans arbitrage explicite : l'installation sur les
+  postes de l'équipe se résume à `git clone` + un symlink, et la mise à jour à `git pull`.
+  Cible : macOS et Linux. Ne jamais dépendre de `date -d` (GNU) ni de `date -j` (BSD),
+  ni de bash > 3.2 (macOS livre bash 3.2.57).
+
+  CONVENTIONS
+  - Commandes organisées PAR OBJET (`pr`, `sentry`, `incident`, `ticket`), pas par rôle.
+    Les vues par rôle (`slash role volant`) AGRÈGENT les commandes existantes, elles ne
+    les dupliquent pas : un même objet est regardé par plusieurs rôles avec des filtres
+    différents.
+  - `src/domain/` est pur : aucune I/O, aucun accès réseau. C'est ce qui rend les règles
+    métier testables sur fixtures et relisables par toute l'équipe.
+  - Toute commande expose `--json` pour rester composable (jq, skills Claude Code).
+  - Aucune référence à un poste, un user ou une config personnelle dans le repo.
+  - Authentification déléguée à `gh auth token` : aucun secret dans le repo ni dans
+    l'environnement à distribuer.
+  - Config d'équipe versionnée dans `slash.config.json`, surchargeable par
+    `~/.config/slash-cli/config.json` pour les préférences personnelles.
+
+  ÉCUEIL MÉTIER À CONNAÎTRE
+  « PR en attente de review depuis 24 h » n'est PAS « PR ouverte depuis 24 h ». Une PR
+  peut être ancienne et avoir été re-soumise à review ce matin. L'attente se calcule
+  depuis le plus récent de : ready-for-review, dernière review demandée, dernier push
+  postérieur à la dernière review. Un faux positif est plus grave qu'un oubli : si la
+  liste n'est pas fiable, le rôle cesse de s'en servir.
+
+rules:
+  proposal:
+    - Rattacher explicitement le besoin à la fiche de rôle Notion qui le demande
+    - Nommer les limites assumées plutôt que de les taire
+  tasks:
+    - Une tâche par fichier livrable, vérifiable indépendamment
