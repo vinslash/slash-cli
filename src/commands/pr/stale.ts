@@ -20,7 +20,7 @@ import type { StalePullRequest } from '../../domain/types.ts'
 import { selectStale } from '../../domain/reviewWait.ts'
 import { fetchOpenPullRequests, graphql } from '../../sources/github.ts'
 import type { FetchScope } from '../../sources/github.ts'
-import { couleur, formatHours, renderTable } from '../../output/table.ts'
+import { couleur, formatHours, linksEnabled, renderTable } from '../../output/table.ts'
 import type { Column } from '../../output/table.ts'
 import { info, printJson, printLine } from '../../output/json.ts'
 
@@ -107,6 +107,9 @@ function colonnes(seuil: number): Column<StalePullRequest>[] {
       header: 'PR',
       value: (p) => `${p.repo.split('/')[1]}#${p.number}`,
       maxWidth: 26,
+      // Cellule cliquable : c'est le geste naturel depuis cette liste, dont le
+      // seul but est d'aller relancer la review.
+      link: (p) => p.url,
     },
     {
       header: 'Attente',
@@ -178,8 +181,13 @@ export function afficherRetards(r: Retards, opts: AffichageOptions = {}): void {
       ),
     )
     printLine(renderTable(colonnes(r.seuilHeures), r.waiting))
-    printLine()
-    printLine(couleur.dim('  ' + r.waiting.map((p) => p.url).join('\n  ')))
+    // La colonne PR est cliquable quand le terminal gère OSC 8 ; lister les URL
+    // en dessous serait alors du doublon. Sinon — sortie redirigée, `NO_COLOR` —
+    // on les écrit, sans quoi l'information serait perdue.
+    if (!linksEnabled()) {
+      printLine()
+      printLine(couleur.dim('  ' + r.waiting.map((p) => p.url).join('\n  ')))
+    }
   }
 
   // Les orphelines sont une catégorie à part : elles n'appellent pas une relance

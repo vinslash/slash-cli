@@ -50,9 +50,39 @@ export const couleur = {
 
 const ANSI_RE = /\u001b\[[0-9;]*m/g
 
-/** Longueur visible : les codes ANSI déjà présents ne comptent pas. */
+/**
+ * Hyperlien OSC 8 : ESC ] 8 ;; URL ST, le texte, puis ESC ] 8 ;; ST.
+ *
+ * Le terminateur peut etre BEL ou ST selon le terminal : on accepte les deux
+ * en entree, on ecrit ST en sortie, qui est le mieux supporte.
+ */
+const OSC8_RE = /\u001b\]8;;[^\u0007\u001b]*(?:\u0007|\u001b\\)/g
+
+/**
+ * Longueur visible : ni les codes couleur ni les sequences d'hyperlien ne comptent.
+ *
+ * Sans le retrait des OSC 8, une URL de 60 caracteres ferait croire a une cellule
+ * large de 60 caracteres, et decalerait toutes les colonnes suivantes.
+ */
 export function visibleWidth(texte: string): number {
-  return [...texte.replace(ANSI_RE, '')].length
+  return [...texte.replace(ANSI_RE, '').replace(OSC8_RE, '')].length
+}
+
+/**
+ * Les hyperliens cliquables sont-ils autorises ?
+ *
+ * Meme condition que la couleur : jamais dans un pipe, sinon la sortie cesse
+ * d'etre exploitable par un autre programme. Un terminal qui ignore OSC 8
+ * avale la sequence et affiche le texte nu : la degradation est discrete.
+ */
+export function linksEnabled(): boolean {
+  return colorEnabled()
+}
+
+/** Rend `texte` cliquable vers `url`, ou le renvoie tel quel si c'est interdit. */
+export function hyperlink(texte: string, url: string): string {
+  if (!linksEnabled()) return texte
+  return `\u001b]8;;${url}\u001b\\${texte}\u001b]8;;\u001b\\`
 }
 
 /**
@@ -88,6 +118,28 @@ export type Column<T> = {
   maxWidth?: number
   /** Colorisation appliquée après rembourrage (donc sans casser l'alignement). */
   color?: (texte: string, ligne: T) => string
+  /**
+   * URL vers laquelle rendre la cellule cliquable (cmd-clic dans les terminaux
+   * qui gèrent OSC 8). Retourne `undefined` pour ne pas lier cette ligne.
+   */
+  link?: (ligne: T) => string | undefined
+}
+
+/**
+ * Rend cliquable le contenu d'une cellule déjà rembourrée, en laissant les
+ * espaces de rembourrage HORS du lien : une zone cliquable qui déborde sur le
+ * vide est déroutante, et l'alignement doit rester intact.
+ */
+function lierSansLeRembourrage(rembourre: string, url: string): string {
+  const gauche = rembourre.length - rembourre.trimStart().length
+  const droite = rembourre.length - rembourre.trimEnd().length
+  const coeur = rembourre.slice(gauche, rembourre.length - droite)
+  if (coeur === '') return rembourre
+  return (
+    rembourre.slice(0, gauche) +
+    hyperlink(coeur, url) +
+    rembourre.slice(rembourre.length - droite)
+  )
 }
 
 /**
@@ -133,8 +185,10 @@ export function renderTable<T>(colonnes: Column<T>[], lignes: T[]): string {
     sortie.push(
       colonnes
         .map((col, i) => {
-          const rembourre = pad(ligneCellules[i] ?? '', largeurs[i] ?? 0, col.align ?? 'left')
-          return col.color ? col.color(rembourre, ligne) : rembourre
+          let cellule = pad(ligneCellules[i] ?? '', largeurs[i] ?? 0, col.align ?? 'left')
+          const url = col.link?.(ligne)
+          if (url !== undefined) cellule = lierSansLeRembourrage(cellule, url)
+          return col.color ? col.color(cellule, ligne) : cellule
         })
         .join('  ')
         .trimEnd(),
