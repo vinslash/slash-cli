@@ -3,7 +3,7 @@
  *
  * Ces tests ne vérifient pas un comportement mais des propriétés du dépôt lui-même :
  * absence de dépendance, syntaxe compatible avec l'exécution directe du TypeScript
- * par Node, et cohérence entre ce que le code fait et ce que le README en dit.
+ * par Node, et cohérence entre ce que le code fait et ce que la documentation en dit.
  *
  * Pourquoi ici plutôt que dans une CI seule : ils tournent avec `npm test`, sans
  * rien installer, donc ils cassent chez celui qui introduit l'écart, au moment où
@@ -22,6 +22,24 @@ const RACINE = fileURLToPath(new URL('..', import.meta.url))
 
 function lire(chemin: string): string {
   return readFileSync(join(RACINE, chemin), 'utf8')
+}
+
+/**
+ * Toute la documentation destinée à l'équipe, concaténée : `README.md` et `docs/`.
+ *
+ * Les contrôles de cohérence portent sur cet ensemble et non sur un fichier précis,
+ * pour que la documentation puisse être réorganisée sans les casser — ce qui est
+ * arrivé au premier découpage vers `docs/`.
+ */
+function documentation(): string {
+  const morceaux = [lire('README.md')]
+  const dossier = join(RACINE, 'docs')
+  if (existsSync(dossier)) {
+    for (const entree of readdirSync(dossier)) {
+      if (entree.endsWith('.md')) morceaux.push(lire(join('docs', entree)))
+    }
+  }
+  return morceaux.join('\n')
 }
 
 /** Tous les fichiers `.ts` de `src/` et `test/`, chemins relatifs à la racine. */
@@ -50,7 +68,7 @@ test('aucune dépendance : c’est ce qui rend l’installation triviale sur 8 p
     {},
     'une dépendance de production a été ajoutée : cela impose un `npm install` à ' +
       'toute l’équipe et un décalage possible entre source et exécution. ' +
-      'Si c’est délibéré, arbitre-le et mets à jour README.md et CLAUDE.md.',
+      'Si c’est délibéré, arbitre-le et mets à jour docs/contribuer.md.',
   )
   assert.deepEqual(
     pkg.devDependencies ?? {},
@@ -120,11 +138,11 @@ test('chaque commande déclarée pointe sur un module qui existe', () => {
   }
 })
 
-test('chaque option déclarée est documentée dans le README', () => {
-  // C'est l'invariant qui empêche le README de pourrir : une option ajoutée sans
+test('chaque option déclarée est documentée', () => {
+  // C'est l'invariant qui empêche la documentation de pourrir : une option ajoutée sans
   // un mot dans la doc est invisible pour le reste de l'équipe.
   const cli = lire('src/cli.ts')
-  const readme = lire('README.md')
+  const docs = documentation()
 
   // Les clés des blocs `flags: { ... }` de la table de commandes.
   const blocs = cli.matchAll(/flags:\s*\{([^}]*)\}/g)
@@ -140,21 +158,30 @@ test('chaque option déclarée est documentée dans le README', () => {
 
   for (const nom of options) {
     assert.ok(
-      readme.includes(`--${nom}`),
-      `l’option --${nom} est déclarée dans src/cli.ts mais absente de README.md.`,
+      docs.includes(`--${nom}`),
+      `l’option --${nom} est déclarée dans src/cli.ts mais absente de la ` +
+        'documentation (README.md ou docs/).',
     )
   }
 })
 
-test('chaque variable d’environnement lue est documentée dans le README', () => {
-  // Écart déjà constaté une fois : le code lisait SLASH_HOURS quand le README
-  // documentait SLASH_STALE_HOURS. Personne ne s'en aperçoit avant d'essayer.
-  const readme = lire('README.md')
+test('chaque variable d’environnement lue est documentée', () => {
+  // Écart déjà constaté deux fois : un nom de variable renommé d'un seul côté, et
+  // une variable lue via un helper que ce test ne regardait pas. Personne ne s'en
+  // aperçoit avant d'essayer.
+  const docs = documentation()
   const lues = new Set<string>()
 
-  for (const fichier of fichiersTs()) {
-    for (const [, nom] of lire(fichier).matchAll(/process\.env(?:\.|\[')(SLASH_\w+)/g)) {
-      if (nom !== undefined) lues.add(nom)
+  // On cherche tout littéral `SLASH_*` du code source, et non les seuls
+  // `process.env[...]` : plusieurs variables passent par un helper de lecture, et
+  // la version précédente de ce test ne les voyait pas — elle passait en
+  // n'inspectant qu'une partie d'entre elles.
+  // Périmètre `src/` seulement : ce sont les sources qui lisent la configuration.
+  // Inclure `test/` ferait remonter les noms cités dans les commentaires, dont
+  // celui juste au-dessus.
+  for (const fichier of fichiersTs().filter((f) => f.startsWith('src'))) {
+    for (const [nom] of lire(fichier).matchAll(/\bSLASH_[A-Z][A-Z_]*\b/g)) {
+      lues.add(nom)
     }
   }
 
@@ -162,8 +189,9 @@ test('chaque variable d’environnement lue est documentée dans le README', () 
 
   for (const nom of lues) {
     assert.ok(
-      readme.includes(nom),
-      `${nom} est lue par le code mais absente de README.md.`,
+      docs.includes(nom),
+      `${nom} est lue par le code mais absente de la documentation ` +
+        '(README.md ou docs/).',
     )
   }
 })
@@ -255,3 +283,33 @@ test('le dossier de travail du dépôt reste sans dépendance installée', () =>
 })
 
 void dirname
+
+test('aucun lien relatif mort dans la documentation', () => {
+  // Le découpage vers `docs/` a créé une dizaine de renvois croisés. Sans ce
+  // contrôle, un fichier renommé les casse tous en silence : personne ne relit
+  // les liens d'un README.
+  const fichiers = ['README.md', 'CLAUDE.md']
+  const dossier = join(RACINE, 'docs')
+  if (existsSync(dossier)) {
+    for (const entree of readdirSync(dossier)) {
+      if (entree.endsWith('.md')) fichiers.push(join('docs', entree))
+    }
+  }
+
+  let verifies = 0
+  for (const fichier of fichiers) {
+    const source = lire(fichier)
+    for (const [, cible] of source.matchAll(/\]\(([^)#]+)(?:#[^)]*)?\)/g)) {
+      // On ne vérifie que les chemins relatifs : les URL absolues sortent du dépôt.
+      if (cible === undefined || /^[a-z]+:/.test(cible)) continue
+      const resolu = join(RACINE, dirname(fichier), cible)
+      assert.ok(
+        existsSync(resolu),
+        `${fichier} renvoie vers « ${cible} », qui n’existe pas.`,
+      )
+      verifies += 1
+    }
+  }
+
+  assert.ok(verifies > 0, 'aucun lien relatif trouvé : la regex a dû cesser de coller')
+})

@@ -54,3 +54,13 @@
 - [x] 7.2 `commands/pr/stale.ts` — colonne PR cliquable, liste d'URL repliée quand les liens sont actifs
 - [x] 7.3 `test/output/table.test.ts` — alignement, neutralité hors terminal, terminateurs BEL et ST
 - [x] 7.4 README — exemple remplacé par la sortie réelle, comportement des liens documenté
+
+## 8. Documentation découpée
+
+- [x] 8.1 `README.md` réduit à la porte d'entrée : à quoi ça sert, installation, liste des commandes, renvois
+- [x] 8.2 `docs/pr-stale.md` — options, sortie, règle de décision, hyperliens, limite du périmètre
+- [x] 8.3 `docs/role-volant.md` — ce que la vue agrège, ce qu'elle ne couvre pas encore
+- [x] 8.4 `docs/configuration.md`, `docs/installation.md`, `docs/contribuer.md`
+- [x] 8.5 `CLAUDE.md` réduit aux règles à connaître sans suivre de lien, le reste renvoyé
+- [x] 8.6 Contrôles de cohérence étendus à `docs/`, et détection des variables élargie aux lectures via helper
+- [x] 8.7 Nouveau contrôle : aucun lien relatif mort dans la documentation
