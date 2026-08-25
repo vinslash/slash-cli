@@ -12,6 +12,7 @@
   },
   "scripts": {
     "test": "node --test \"test/**/*.test.ts\"",
+    "typecheck": "npm install --no-save --silent typescript@5.9 @types/node@24 && ./node_modules/.bin/tsc --noEmit -p tsconfig.json",
     "doctor": "./bin/slash doctor"
   },
   "dependencies": {},

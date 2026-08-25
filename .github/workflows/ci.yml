@@ -1,0 +1,55 @@
+# CI de slash-cli.
+#
+# Elle rejoue ce qui tourne déjà en local (`npm test`) et ajoute le seul contrôle
+# qu'on ne peut pas faire sans outil : le type-check. Le dépôt n'a aucune
+# dépendance, donc TypeScript est installé ici à la volée, sans jamais entrer
+# dans package.json — voir le script `typecheck`.
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  verifier:
+    # Le dépôt cible macOS et Linux. La CI tourne sur les deux : les scripts shell
+    # doivent rester compatibles bash 3.2, celui que livre macOS.
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, macos-latest]
+    runs-on: ${{ matrix.os }}
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+
+      - name: Aucune dépendance à installer
+        run: |
+          test ! -d node_modules
+          echo "Pas de npm install : Node 24 exécute les .ts directement."
+
+      - name: Tests et invariants
+        run: npm test
+
+      - name: Type-check
+        run: npm run typecheck
+
+      - name: Syntaxe des scripts shell
+        run: |
+          bash -n install.sh
+          bash -n bin/slash
+
+      - name: Le lanceur est exécutable
+        run: test -x bin/slash
+
+      - name: Cohérence des specs OpenSpec
+        run: npx -y @fission-ai/openspec@1 validate --changes
+        continue-on-error: true
