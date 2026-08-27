@@ -1,0 +1,25 @@
+# .wtkit/config — template MODE LOCAL (infra en docker, apps en natif).
+#
+# Point de départ scaffoldé par `wt repo add --mode local`. CE FICHIER T'APPARTIENT :
+# édite-le puis committe-le. L'app tourne en natif sur un port décalé par WT_OFFSET ;
+# l'infra (db, redis, …) peut tourner en conteneurs.
+#
+# shellcheck shell=bash
+# shellcheck disable=SC2034  # WT_MODE/WT_COPY sont lus par le moteur wtkit, pas dans ce fichier
+
+WT_MODE=local
+
+# Fichiers gitignored à recopier dans chaque worktree (vide = rien, sûr).
+WT_COPY=()
+
+# Provisioning à la création (installer les deps, préparer l'env natif, démarrer l'infra…).
+# WT_PROVISION_CMD="yarn install"     # commande générique lancée par le moteur
+# wt_hook_post_new() {
+#   : # p.ex. patcher un .env avec les ports d'infra décalés (wt_port …)
+# }
+
+
+# ── onglets tmux/terminal (WT_TABS) ──────
+WT_TABS=(
+  "claude||claude"
+)
